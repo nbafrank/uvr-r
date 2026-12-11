@@ -5,7 +5,7 @@
     Output
       [project]
       name = "uvr-test"
-      r_version = "4.5.3"
+      r_version = ">=4.5.3"
       
       [dependencies]
       markdown = "*"

@@ -2,7 +2,8 @@
 
 Catches the R package up with the uvr CLI, which reached 0.4.6 while this
 package sat at 0.4.2-era coverage. `SystemRequirements` now asks for
-uvr >= 0.4.6.
+uvr >= 0.4.7, whose `uvr import` writes the renv.lock R version as a floor
+(`r_version = ">=4.5.3"`).
 
 ## New functions
 

@@ -2,3 +2,11 @@ url: ~
 template:
   bootstrap: 5
 
+
+articles:
+  - title: Guides
+    navbar: ~
+    contents:
+      - articles/get-started
+      - articles/from-renv
+      - articles/r-versions

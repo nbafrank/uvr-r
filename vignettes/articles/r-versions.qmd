@@ -1,0 +1,86 @@
+---
+title: "Manage R versions"
+---
+
+```r
+library(uvr)
+```
+
+uvr installs R itself, not only packages. It downloads portable R builds
+from [rstudio/r-builds](https://github.com/rstudio/r-builds), so it needs
+no administrator rights and leaves any system R as it is. This works on
+machines where you cannot install software system-wide.
+
+## Install R
+
+```r
+r_list(all = TRUE) # versions available to install
+r_install("4.4.2")
+r_list() # versions installed
+```
+
+A partial version installs the newest release in that series:
+
+```r
+r_install("4.5") # newest 4.5.x
+```
+
+R versions go to `~/.uvr/r-versions/`. To install somewhere else, pass
+`install_dir`:
+
+```r
+r_install("4.5.1", install_dir = "/opt/R")
+```
+
+The other `r_*()` functions find installs through the
+`UVR_R_INSTALL_DIR` environment variable. If you use a custom directory,
+set that variable to the same path, for example in `~/.Renviron`.
+
+### Development versions
+
+`"devel"` and `"next"` are rolling channels, rebuilt continuously:
+
+```r
+r_install("devel")
+```
+
+Use them to test a package against the next R release. They are not
+reproducible, so don't pin a project to one.
+
+## Choose R for a project
+
+A project can state the R it needs in two ways.
+
+`r_use()` sets a version constraint in `uvr.toml`:
+
+```r
+r_use(">=4.3.0") # R 4.3.0 or later
+r_use("4.4") # any 4.4.x
+```
+
+A version without an operator, such as `"4.4"`, means that series only.
+Write `">=4.4"` to also accept later versions.
+
+`r_pin()` writes one exact version to a `.r-version` file:
+
+```r
+r_pin("4.4.2")
+```
+
+Commit `uvr.toml`, and `.r-version` if you use it. Then everyone who
+runs `sync()` or `run()` on the project uses an R that matches.
+
+You can also set the constraint when you create the project:
+
+```r
+init(r_version = ">=4.3.0")
+```
+
+## Package cache
+
+Installed packages are cached per R minor version. When you stop using
+an R version, remove its cache entries:
+
+```r
+cache_clean(r_version = "4.4")
+```

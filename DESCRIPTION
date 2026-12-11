@@ -12,7 +12,7 @@ Description: Provides R functions that wrap the 'uvr' command-line tool for
     and script execution within isolated environments. Requires the 'uvr'
     binary to be installed separately.
 License: MIT + file LICENSE
-URL: https://github.com/nbafrank/uvr-r
+URL: https://github.com/nbafrank/uvr-r, https://nbafrank.github.io/uvr-r/
 BugReports: https://github.com/nbafrank/uvr-r/issues
 Depends: R (>= 4.1.0)
 Imports:

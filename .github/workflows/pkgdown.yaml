@@ -1,11 +1,14 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
 # Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
+#
+# Builds the site on every PR, so a broken article fails the check, and
+# deploys it with GitHub Actions (Settings > Pages > Source) on pushes to
+# main. The github-pages environment only accepts the default branch, so
+# releases don't deploy on their own: their commit is already on main.
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
-  release:
-    types: [published]
   workflow_dispatch:
 
 name: pkgdown.yaml
@@ -21,7 +24,7 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v7
 
@@ -40,13 +43,33 @@ jobs:
           needs: website
 
       - name: Build site
-        run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+        # quiet = FALSE: otherwise a failing article is reported only as
+        # "Error returned by quarto CLI", without the cause.
+        run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE, quiet = FALSE)
         shell: Rscript {0}
+        env:
+          PKGDOWN_DEV_MODE: release
 
-      - name: Deploy to GitHub pages 🚀
+      - name: Upload site
         if: github.event_name != 'pull_request'
-        uses: JamesIves/github-pages-deploy-action@d92aa235d04922e8f08b40ce78cc5442fcfbfa2f # v4.8.0
+        uses: actions/upload-pages-artifact@v5
         with:
-          clean: false
-          branch: gh-pages
-          folder: docs
+          path: docs/
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: pkgdown
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

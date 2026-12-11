@@ -14,6 +14,7 @@ Provides R functions that wrap the 'uvr' command-line tool for fast, reproducibl
 Useful links:
 \itemize{
   \item \url{https://github.com/nbafrank/uvr-r}
+  \item \url{https://nbafrank.github.io/uvr-r/}
   \item Report bugs at \url{https://github.com/nbafrank/uvr-r/issues}
 }
 

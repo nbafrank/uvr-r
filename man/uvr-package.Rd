@@ -10,6 +10,14 @@
 
 Provides R functions that wrap the 'uvr' command-line tool for fast, reproducible R package management. Functions include project initialization, package addition and removal, lockfile synchronization, and script execution within isolated environments. Requires the 'uvr' binary to be installed separately.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/nbafrank/uvr-r}
+  \item Report bugs at \url{https://github.com/nbafrank/uvr-r/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Francesco Vallania \email{nbafrank@gmail.com}
 
@@ -17,6 +25,11 @@ Authors:
 \itemize{
   \item Francesco Vallania \email{nbafrank@gmail.com}
   \item Brayden Nilson \email{nilson.brayden@gmail.com}
+}
+
+Other contributors:
+\itemize{
+  \item Novica Nakov \email{nnovica@gmail.com} (\href{https://orcid.org/0009-0005-7773-7718}{ORCID}) [contributor]
 }
 
 }

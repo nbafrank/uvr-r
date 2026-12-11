@@ -4,3 +4,5 @@
 ^docs$
 ^pkgdown$
 ^\.github$
+^jarl\.toml$
+^codecov\.yml$

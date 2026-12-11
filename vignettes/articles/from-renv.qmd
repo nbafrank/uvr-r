@@ -1,0 +1,78 @@
+---
+title: "Move from renv"
+---
+
+```r
+library(uvr)
+```
+
+uvr reads and writes `renv.lock` files. You can move an renv project to
+uvr, or keep an `renv.lock` for people who still use renv.
+
+## Import an renv project
+
+In the project directory, `import()` reads `renv.lock` and writes
+`uvr.toml`:
+
+```r
+import()
+```
+
+Every package in `renv.lock` becomes a dependency in `uvr.toml`. GitHub
+packages keep their repository and commit. The R version in `renv.lock`
+becomes a minimum, for example `r_version = ">=4.5.3"`.
+
+Then resolve `uvr.lock` and install the packages:
+
+```r
+lock()
+sync()
+```
+
+To do both steps at once, use `import(do_lock = TRUE)`. It writes
+`uvr.toml` and `uvr.lock` and installs the packages.
+
+## Find undeclared packages
+
+An `renv.lock` often misses packages that the code uses but that were
+never recorded. `scan()` reads the project's `.R`, `.Rmd` and `.qmd`
+files for `library()`, `require()` and `pkg::fun()` calls, and lists the
+packages that `uvr.toml` does not declare:
+
+```r
+scan()
+```
+
+Add what it finds with `add()`. To list every package the code uses,
+declared or not:
+
+```r
+scan(all = TRUE)
+```
+
+## Remove renv
+
+When the project works with uvr, remove the renv files:
+
+- the `renv/` directory,
+- the `source("renv/activate.R")` line in `.Rprofile`,
+- `renv.lock`, unless you still export it (see below).
+
+Restart R after you change `.Rprofile`.
+
+## Share with renv users
+
+`export()` writes an `renv.lock` from `uvr.lock`:
+
+```r
+export(out_file = "renv.lock")
+```
+
+Without `out_file`, it returns the lockfile as text:
+
+```r
+lock_lines <- export()
+```
+
+Run `export()` again after you change the packages, so that `renv.lock`
+stays in step with `uvr.lock`.

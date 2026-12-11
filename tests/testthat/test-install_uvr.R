@@ -157,6 +157,7 @@ test_that("cargo install builds the requested tag (#23)", {
       expect_true(file.exists(bin))
     },
     .run_cargo = function(command, args) {
+      # jarl-ignore undesirable_operator: records the mocked call's arguments.
       captured_args <<- args
       # simulate a successful build dropping the binary in place
       file.create(file.path(fake_cargo_dir, .get_bin_name()))

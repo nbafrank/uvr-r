@@ -271,6 +271,7 @@ install_uvr <- function(
       withCallingHandlers(
         .download_file(download_url, tmp),
         warning = function(w) {
+          # jarl-ignore undesirable_operator: collects warnings from the handler.
           warnings_seen <<- c(warnings_seen, conditionMessage(w))
           invokeRestart("muffleWarning")
         }

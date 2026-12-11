@@ -4,3 +4,7 @@
 ^docs$
 ^pkgdown$
 ^\.github$
+^jarl\.toml$
+^codecov\.yml$
+^vignettes/articles$
+^vignettes/\.quarto$

@@ -1,0 +1,180 @@
+---
+title: "Get started"
+---
+
+uvr is an R package and project manager written in Rust. This package
+calls the `uvr` command-line tool from R, so you can manage a project
+from the console in RStudio or Positron without opening a terminal.
+
+## Install
+
+Install the R package from GitHub:
+
+```r
+# install.packages("pak")
+pak::pak("nbafrank/uvr-r")
+```
+
+The package needs the `uvr` binary. The first time you call a uvr
+function in an interactive session and no binary is found, you are asked
+whether to install it. You can also install it yourself:
+
+```r
+uvr::install_uvr()
+```
+
+`install_uvr()` downloads a pre-built binary from the uvr releases on
+GitHub. The download needs the `jsonlite` package. Without `jsonlite`, or
+without a binary for your platform, `install_uvr()` builds uvr from
+source with `cargo`, which needs the Rust toolchain.
+
+Check that R, the build tools and the project are in order:
+
+```r
+library(uvr)
+doctor()
+```
+
+## Start a project
+
+Run `init()` in the project directory:
+
+```r
+init()
+```
+
+It writes three things:
+
+- `uvr.toml`, the manifest that lists the packages the project needs.
+- `.uvr/library/`, the project library.
+- `.Rprofile` code that puts the project library on `.libPaths()` when R
+  starts in this directory.
+
+Restart R after `init()` so that the `.Rprofile` takes effect.
+
+To name the project or set an R version constraint:
+
+```r
+init(name = "my-analysis", r_version = ">=4.3.0")
+```
+
+## Add packages
+
+`add()` adds packages to `uvr.toml`, resolves them into `uvr.lock` and
+installs them:
+
+```r
+add("ggplot2")
+add(c("dplyr", "tidyr"))
+```
+
+It takes the same package specs as `uvr add` on the command line:
+
+```r
+add("tidymodels@>=1.0.0") # version constraint
+add("user/repo@main") # GitHub
+add("DESeq2", bioc = TRUE) # Bioconductor
+add("testthat", dev = TRUE) # development dependency
+```
+
+To change only the manifest, skip the lock and install steps:
+
+```r
+add("dplyr", do_lock = FALSE) # only update uvr.toml
+add("dplyr", do_install = FALSE) # update uvr.toml and uvr.lock
+```
+
+Remove packages with `remove_pkgs()`:
+
+```r
+remove_pkgs("ggplot2")
+```
+
+## The lockfile
+
+`uvr.lock` records the exact version and source of every package. Commit
+`uvr.toml` and `uvr.lock` to version control. Don't commit `.uvr/`.
+
+On another machine, or after you pull changes, install what the lockfile
+says:
+
+```r
+sync()
+```
+
+To see what `sync()` will install, and from where, before it runs:
+
+```r
+sync(plan = TRUE)
+```
+
+To upgrade every package to its latest allowed version, re-resolve the
+lockfile and install:
+
+```r
+update_pkgs()
+```
+
+This is the same as `lock(upgrade = TRUE)` followed by `sync()`.
+
+Show the dependency graph with `tree()`:
+
+```r
+tree(depth = 1)
+```
+
+## Run scripts
+
+`run()` runs a script with the project's R and library:
+
+```r
+run("analysis.R")
+run("analysis.R", args = c("--input", "data.csv"))
+```
+
+A script can also declare its own dependencies in a header comment. Then
+it runs without a project:
+
+```r
+# analysis.R
+# /// script
+# dependencies = ["jsonlite", "praise"]
+# ///
+cat(praise::praise(), "\n")
+```
+
+```r
+run("analysis.R")
+```
+
+The dependencies install into a cached environment for that set of
+packages, so later runs start at once. The script does not use the
+project library, the `.r-version` pin or the `.Rprofile` of the
+directory it runs in.
+
+## Use the project from a terminal
+
+Inside R the `.Rprofile` sets up the project library. A bare `R` or
+`Rscript` started from a terminal needs the project to be activated.
+`activate()` prints the command to run in the shell:
+
+```r
+activate()
+```
+
+## Work on another directory
+
+Every function that acts on a project takes `dir`, so you don't have to
+change the working directory:
+
+```r
+sync(dir = "~/projects/report")
+```
+
+## Next steps
+
+- [Move from renv](from-renv.html): convert an renv project to uvr.
+- [Manage R versions](r-versions.html): install R versions and set one
+  per project.
+- The [uvr documentation](https://github.com/nbafrank/uvr) covers the
+  command-line tool.
